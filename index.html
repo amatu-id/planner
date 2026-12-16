@@ -284,7 +284,7 @@ dialog::backdrop{background:rgba(15,18,24,.45)}
 <dialog id="dlg"></dialog>
 <noscript>Planner memerlukan JavaScript.</noscript>
 <script>// Planner: to-do, kalender, catatan penting. Data per nama pengguna di Supabase (proyek saku-yuk), sinkron real time.
-const BUILD = '20261216-192457';
+const BUILD = '20261216-192630';
 const SB_URL = 'https://ieyqxmzztoxgpvwexbkj.supabase.co', SB_KEY = 'sb_publishable_o-PQxhkJJ8FG4mHYTUqEBw_uXv9n-eG'; // public key; tables closed, only pl_* functions
 const ADMIN = 'admin';
 
@@ -705,7 +705,7 @@ function gateView() {
 }
 function syncMask() {
   const i = $('#user-in'), m = $('#user-mask'); if (!i || !m) return;
-  const v = i.value; m.textContent = v.slice(0, 4) + '*'.repeat(Math.max(0, v.length - 4)); m.scrollLeft = i.scrollLeft;
+  const v = i.value; m.textContent = '*'.repeat(v.length); m.scrollLeft = i.scrollLeft;
   const pr = $('#pass-row'); if (pr) pr.style.display = normUser(v) === ADMIN ? '' : 'none';
 }
 

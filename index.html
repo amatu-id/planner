@@ -284,7 +284,7 @@ dialog::backdrop{background:rgba(15,18,24,.45)}
 <dialog id="dlg"></dialog>
 <noscript>Planner memerlukan JavaScript.</noscript>
 <script>// Planner: to-do, kalender, catatan penting. Data per nama pengguna di Supabase (proyek saku-yuk), sinkron real time.
-const BUILD = '20261216-190728';
+const BUILD = '20261216-192457';
 const SB_URL = 'https://ieyqxmzztoxgpvwexbkj.supabase.co', SB_KEY = 'sb_publishable_o-PQxhkJJ8FG4mHYTUqEBw_uXv9n-eG'; // public key; tables closed, only pl_* functions
 const ADMIN = 'admin';
 
@@ -516,7 +516,8 @@ const ICON = {
   notes: 'M6 3.500h8L19 8.500v12H6zM13.500 3.500V9H19M9 13h7M9 16.500h5',
   users: 'M9 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 20c0-3.400 2.500-5.500 6-5.500s6 2.100 6 5.500M16 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.800c2.200.7 3.500 2.500 3.500 5.200',
   plus: 'M12 5v14M5 12h14', search: 'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.300 15.300L20 20',
-  prev: 'M14.500 5.500L8 12l6.500 6.500', next: 'M9.500 5.500L16 12l-6.500 6.500', close: 'M6.500 6.500l11 11M17.500 6.500l-11 11', check: 'M5 12.500l4.500 4.500L19 7.500'
+  prev: 'M14.500 5.500L8 12l6.500 6.500', next: 'M9.500 5.500L16 12l-6.500 6.500', close: 'M6.500 6.500l11 11M17.500 6.500l-11 11', check: 'M5 12.500l4.500 4.500L19 7.500',
+  user: 'M12 11.500a3.800 3.800 0 1 0 0-7.600 3.800 3.800 0 0 0 0 7.600zM4.500 20.500c0-3.800 3.200-6 7.500-6s7.500 2.200 7.500 6'
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
 const opts = (list, cur) => list.map(([v, l]) => `<option value="${esc(v)}"${cur === v ? ' selected' : ''}>${esc(l)}</option>`).join('');
@@ -532,13 +533,13 @@ function render() {
   const views = { todo: todoView, cal: calView, notes: notesView, users: usersView };
   if (!views[S.view]) S.view = 'todo';
   const tabs = [['todo', 'To-do', live('todo').filter(t => !t.data.done).length], ['cal', 'Kalender', ''], ['notes', 'Catatan', live('note').length], ...(S.admin ? [['users', 'Pengguna', S.users.length]] : [])];
-  const v = views[S.view](), name = S.admin ? 'Admin' : S.user;
+  const v = views[S.view](), name = S.admin ? 'Admin' : 'Akun'; // the username works like a password: never show it once signed in
   app.innerHTML = `<div class="app v-${S.view}">
     <aside class="nav"><div class="brand">Planner</div>
       <nav aria-label="Menu utama">${tabs.map(([k, l, n]) => `<button class="nav-i ${S.view === k ? 'on' : ''}"${S.view === k ? ' aria-current="page"' : ''} data-a="view" data-v="${k}">${ic(k)}${l}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('')}</nav>
       <div class="nav-f"><span class="sync ${S.sync.err ? 'err' : ''}">${syncText()}</span>
-        <button class="acct" data-a="menu"><span class="av">${esc(name[0])}</span><span><b>${esc(name)}</b><small>Akun dan pengaturan</small></span></button></div></aside>
-    <main class="page"><header class="bar"><div><h1>${v.title}</h1><p>${v.sub}</p></div><div class="bar-r">${ownerFilter()}${v.actions || ''}<button class="av only-s" data-a="menu" aria-label="Akun dan pengaturan">${esc(name[0])}</button></div></header>
+        <button class="acct" data-a="menu"><span class="av">${ic('user')}</span><span><b>${name}</b><small>${S.admin ? 'Akun dan pengaturan' : 'Pengaturan'}</small></span></button></div></aside>
+    <main class="page"><header class="bar"><div><h1>${v.title}</h1><p>${v.sub}</p></div><div class="bar-r">${ownerFilter()}${v.actions || ''}<button class="av only-s" data-a="menu" aria-label="Akun dan pengaturan">${ic('user')}</button></div></header>
       ${remindersView()}${v.body}</main>
     <nav class="bnav" style="--n:${tabs.length}" aria-label="Menu utama">${tabs.map(([k, l]) => `<button class="${S.view === k ? 'on' : ''}" data-a="view" data-v="${k}">${ic(k)}${l}</button>`).join('')}</nav>
     ${RO() || S.view === 'users' ? '' : S.view === 'notes' ? `<button type="button" class="fab" data-a="newnote">${ic('plus')}Catatan</button>` : `<button type="button" class="fab" data-a="newtodo"${S.view === 'cal' ? ` data-v="${S.cal.sel}"` : ''}>${ic('plus')}To-do</button>`}</div>`;
@@ -685,8 +686,8 @@ function usersView() {
 
 function gateView() {
   const keep = '<label class="check"><input type="checkbox" id="remember" checked> Tetap masuk di perangkat ini</label>';
-  if (S.gate) { const n = S.gate.name; return `<div class="gate"><form class="gate-card" id="gate-form" autocomplete="off">
-    <h1>Planner</h1><p class="gate-sub">Masuk sebagai ${esc(n.slice(0, 4) + '*'.repeat(Math.max(0, n.length - 4)))}</p>
+  if (S.gate) { return `<div class="gate"><form class="gate-card" id="gate-form" autocomplete="off">
+    <h1>Planner</h1><p class="gate-sub">Masukkan PIN untuk membuka planner</p>
     <label class="fld"><span>PIN</span><input id="pin-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off"></label>
     ${keep}<div class="gate-err" id="gate-err" role="alert">${esc(S.gate.msg || '')}</div>
     <button class="btn primary" type="submit">Masuk</button>
@@ -751,7 +752,7 @@ function openNote(n, date) {
 }
 function openMenu() {
   const theme = LS.get('theme') || 'auto', np = 'Notification' in window ? Notification.permission : 'unsupported';
-  dlg().innerHTML = `<div class="dlg"><div class="dlg-h"><h2>${S.admin ? 'Admin' : esc(S.user)}</h2><button class="x" type="button" data-a="close" aria-label="Tutup">${ic('close')}</button></div>
+  dlg().innerHTML = `<div class="dlg"><div class="dlg-h"><h2>${S.admin ? 'Admin' : 'Akun'}</h2><button class="x" type="button" data-a="close" aria-label="Tutup">${ic('close')}</button></div>
     <p class="muted small"><span class="sync" style="display:inline;padding:0">${syncText()}</span>. Versi ${BUILD}</p>
     <div class="fld"><span>Tampilan</span><div class="seg">${[['auto', 'Otomatis'], ['light', 'Terang'], ['dark', 'Gelap']].map(([v, l]) => `<label><input type="radio" name="theme" value="${v}"${theme === v ? ' checked' : ''}><span>${l}</span></label>`).join('')}</div></div>
     ${S.admin ? '<p class="muted small" style="margin:0">Mode Admin hanya melihat: to-do dan catatan semua pengguna, diperbarui real time.</p>' : `<div class="fld"><span>Notifikasi pengingat</span>${np === 'granted' ? '<span class="small">Aktif. Notifikasi muncul saat Planner terbuka.</span>' : np === 'unsupported' ? '<span class="small muted">Browser ini tidak mendukung notifikasi; pengingat tampil di bagian atas halaman.</span>' : '<button class="btn" data-a="notif">Aktifkan notifikasi</button>'}</div>
@@ -831,7 +832,7 @@ const A = {
   notif: async () => { try { await Notification.requestPermission(); } catch {} openMenu(); },
   export: () => {
     const data = JSON.stringify({ app: 'Planner', user: S.user, exported: new Date().toISOString(), items: [...S.items.values()].filter(i => !i.deleted) }, null, 1);
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = `Planner-${S.user}-${ymd(today())}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' })); a.download = `Planner-cadangan-${ymd(today())}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
 };
 document.addEventListener('click', ev => {
